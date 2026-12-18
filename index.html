@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECRET SANTA - TT DVKH Hà Nội</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Festive & Clean -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Custom Fonts & Theme Variables */
+        :root {
+            --xmas-red: #c41e3a;
+            --xmas-dark-red: #6e0d1e;
+            --xmas-green: #165b33;
+            --xmas-gold: #ffd700;
+            --xmas-gold-light: #fff0a5;
+            --xmas-snow: #f8fafc;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 30%, #8a1026 0%, #4d0814 55%, #1a0b12 100%);
+            color: var(--xmas-snow);
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-festive {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        .font-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Christmas Lights Garland */
+        .light-rope {
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            position: fixed;
+            top: -12px;
+            left: 0;
+            right: 0;
+            z-index: 40;
+            margin: 0;
+            padding: 0;
+            pointer-events: none;
+            width: 100%;
+        }
+
+        .light-rope li {
+            position: relative;
+            list-style: none;
+            padding: 0;
+            width: 10px;
+            height: 22px;
+            border-radius: 50%;
+            margin: 18px;
+            display: inline-block;
+            background: #00f7a5;
+            box-shadow: 0px 4px 20px 3px #00f7a5;
+            animation: flash-1 2s infinite;
+        }
+
+        .light-rope li:nth-child(2n+1) {
+            background: #ffd700;
+            box-shadow: 0px 4px 20px 3px rgba(255, 215, 0, 0.8);
+            animation: flash-2 1.4s infinite;
+        }
+
+        .light-rope li:nth-child(4n+2) {
+            background: #ff3b5c;
+            box-shadow: 0px 4px 20px 3px #ff3b5c;
+            animation: flash-3 1.8s infinite;
+        }
+
+        .light-rope li:before {
+            content: "";
+            position: absolute;
+            background: #222;
+            width: 8px;
+            height: 6px;
+            border-radius: 2px;
+            top: -4px;
+            left: 1px;
+        }
+
+        @keyframes flash-1 {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        @keyframes flash-2 {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        @keyframes flash-3 {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Snow Canvas */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Circle Board Container */
+        #circleContainer {
+            position: relative;
+            width: min(86vw, 76vh, 660px);
+            height: min(86vw, 76vh, 660px);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        /* Decorative Golden Ring behind squares */
+        .circle-ring-bg {
+            position: absolute;
+            inset: 8%;
+            border-radius: 50%;
+            border: 3px dashed rgba(255, 215, 0, 0.35);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.15), inset 0 0 40px rgba(22, 91, 51, 0.3);
+            animation: spinSlow 60s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Participant Square Nodes */
+        .gift-node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.3s ease, opacity 0.3s ease;
+            cursor: default;
+            z-index: 20;
+        }
+
+        /* Active Green Glow during Random Selection */
+        .gift-node.active-glow {
+            background: linear-gradient(135deg, #22c55e, #00ff88) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 0 20px #00ff88, 0 0 40px #22c55e, 0 0 60px rgba(0, 255, 136, 0.8) !important;
+            transform: translate(-50%, -50%) scale(1.32) !important;
+            z-index: 35 !important;
+        }
+
+        /* Final Winner Highlight */
+        .gift-node.winner-selected {
+            background: linear-gradient(135deg, #ffd700, #ff8c00) !important;
+            border-color: #fff !important;
+            box-shadow: 0 0 30px #ffd700, 0 0 60px #ffaa00 !important;
+            transform: translate(-50%, -50%) scale(1.45) !important;
+            z-index: 40 !important;
+            animation: pulseWinner 0.6s infinite alternate;
+        }
+
+        @keyframes pulseWinner {
+            from { transform: translate(-50%, -50%) scale(1.35); }
+            to { transform: translate(-50%, -50%) scale(1.55); }
+        }
+
+        /* Already Picked State */
+        .gift-node.picked {
+            opacity: 0.35;
+            filter: grayscale(80%);
+            border-style: dashed;
+            box-shadow: none;
+        }
+
+        /* Center Pick Button */
+        .btn-pick-center {
+            background: radial-gradient(circle at 30% 30%, #ff4b6e, #c41e3a 60%, #7a0c1f 100%);
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.6), 0 10px 25px rgba(0, 0, 0, 0.5), inset 0 4px 12px rgba(255, 255, 255, 0.4);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+
+        .btn-pick-center:hover:not(:disabled) {
+            transform: scale(1.08);
+            box-shadow: 0 0 35px rgba(255, 215, 0, 0.9), 0 15px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .btn-pick-center:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-pick-center:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* 3D Gift Box Opening Modal */
+        .gift-box-stage {
+            perspective: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gift-box {
+            position: relative;
+            width: 170px;
+            height: 150px;
+            margin-top: 90px;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .gift-box.shake {
+            animation: boxShake 0.45s ease-in-out infinite;
+        }
+
+        @keyframes boxShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-6deg) scale(1.04); }
+            75% { transform: rotate(6deg) scale(1.04); }
+        }
+
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            width: 170px;
+            height: 120px;
+            background: linear-gradient(135deg, #d62828, #9b111e);
+            border-radius: 10px;
+            border: 3px solid #ffd700;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        /* Vertical Ribbon on body */
+        .gift-body::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(to right, #e5b800, #ffd700, #e5b800);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .gift-lid {
+            position: absolute;
+            top: 0;
+            left: -12px;
+            width: 194px;
+            height: 42px;
+            background: linear-gradient(135deg, #e63946, #b51724);
+            border-radius: 8px;
+            border: 3px solid #ffd700;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            z-index: 5;
+            transform-origin: bottom left;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+        }
+
+        .gift-lid::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 100%;
+            background: linear-gradient(to right, #e5b800, #ffd700, #e5b800);
+        }
+
+        /* Bow on lid */
+        .gift-bow {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 2px;
+        }
+
+        .gift-bow span {
+            width: 34px;
+            height: 26px;
+            border: 7px solid #ffd700;
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(-30deg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .gift-bow span:last-child {
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(30deg);
+        }
+
+        /* Open State */
+        .gift-box.open .gift-lid {
+            transform: translate(-55px, -110px) rotate(-125deg);
+            opacity: 0.9;
+        }
+
+        /* Floating Winner Name from inside the box */
+        .winner-name-fly {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(40px) scale(0.2);
+            opacity: 0;
+            z-index: 4;
+            white-space: nowrap;
+            transition: all 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .gift-box.open .winner-name-fly {
+            transform: translateX(-50%) translateY(-145px) scale(1);
+            opacity: 1;
+        }
+
+        /* Glow Beam from opened box */
+        .box-glow-beam {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 0;
+            background: radial-gradient(ellipse at bottom, rgba(255, 215, 0, 0.75), rgba(255, 255, 255, 0.25) 50%, transparent 80%);
+            filter: blur(8px);
+            opacity: 0;
+            transition: height 0.6s ease, opacity 0.6s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .gift-box.open .box-glow-beam {
+            height: 220px;
+            opacity: 1;
+        }
+
+        /* Custom Scrollbar for Admin Modal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.6);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full relative flex flex-col items-center justify-center">
+
+    <!-- Christmas Lights Garland -->
+    <ul class="light-rope" id="lightRope"></ul>
+
+    <!-- Snowfall Canvas -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Hidden YouTube Player Container (for background music) -->
+    <div id="ytPlayerWrapper" class="fixed -top-[9999px] -left-[9999px] opacity-0 pointer-events-none">
+        <div id="ytPlayer"></div>
+    </div>
+
+    <!-- Top Navigation Controls (Always visible on main screen) -->
+    <header class="fixed top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+        <!-- Left Controls: Admin & Quick Restart -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btnAdmin" class="flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 hover:bg-black/60 border border-amber-400/60 text-amber-200 text-sm font-semibold backdrop-blur-md shadow-lg transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-user-shield text-amber-400"></i>
+                <span>Admin</span>
+            </button>
+            <button id="btnQuickRestart" title="Chơi lại từ đầu" class="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-900/70 hover:bg-emerald-800/90 border border-emerald-400/60 text-emerald-100 text-sm font-semibold backdrop-blur-md shadow-lg transition hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-rotate-right text-emerald-300"></i>
+                <span class="hidden sm:inline">Restart</span>
+            </button>
+        </div>
+
+        <!-- Right Controls: Stats & Music Toggle -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <div id="statsBadge" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-black/40 border border-white/20 text-white text-sm font-semibold backdrop-blur-md shadow-lg">
+                <i class="fa-solid fa-gifts text-amber-400"></i>
+                <span>Còn lại: <strong id="remainingCount" class="text-amber-300">0</strong>/<span id="totalCount">0</span></span>
+            </div>
+            <button id="btnToggleMusic" title="Bật / Tắt nhạc Giáng sinh" class="flex items-center gap-2 px-4 py-2 rounded-full bg-red-900/70 hover:bg-red-800/90 border border-amber-400/60 text-amber-100 text-sm font-semibold backdrop-blur-md shadow-lg transition hover:scale-105 active:scale-95">
+                <i id="musicIcon" class="fa-solid fa-volume-xmark text-amber-300"></i>
+                <span class="hidden sm:inline" id="musicText">Bật nhạc</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[#6e0d1e]/95 via-[#3d0610]/95 to-[#0f291c]/95 backdrop-blur-sm transition-opacity duration-700">
+        <div class="text-center px-6 max-w-2xl relative z-10 flex flex-col items-center">
+            <!-- Festive Icon -->
+            <div class="mb-4 text-5xl sm:text-6xl text-amber-400 drop-shadow-[0_0_20px_rgba(255,215,0,0.8)] animate-bounce">
+                <i class="fa-solid fa-sleigh"></i>
+            </div>
+
+            <p class="uppercase tracking-[0.35em] text-amber-300/90 text-xs sm:text-sm font-bold mb-2 drop-shadow">
+                <i class="fa-solid fa-snowflake mr-1"></i> Merry Christmas 2026 <i class="fa-solid fa-snowflake ml-1"></i>
+            </p>
+
+            <h1 class="font-festive text-6xl sm:text-7xl md:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 drop-shadow-[0_4px_15px_rgba(0,0,0,0.6)] leading-tight mb-2">
+                SECRET SANTA
+            </h1>
+
+            <h2 class="font-elegant text-2xl sm:text-4xl font-bold text-white tracking-wider drop-shadow-[0_2px_10px_rgba(255,215,0,0.4)] mb-10 border-y border-amber-400/40 py-2 px-6">
+                TT DVKH Hà Nội
+            </h2>
+
+            <button id="btnStartApp" class="group relative inline-flex items-center gap-3 px-10 py-4 rounded-full bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 hover:from-emerald-500 hover:to-green-500 text-white font-bold text-xl sm:text-2xl border-2 border-amber-300 shadow-[0_0_30px_rgba(22,163,74,0.7)] hover:shadow-[0_0_45px_rgba(255,215,0,0.8)] transition-all duration-300 hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-gift text-amber-300 group-hover:rotate-12 transition-transform"></i>
+                <span>Bắt đầu</span>
+                <i class="fa-solid fa-arrow-right text-amber-300 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <p class="mt-6 text-xs sm:text-sm text-amber-100/70">
+                <i class="fa-solid fa-music mr-1 text-amber-300"></i> Nhấn "Bắt đầu" để bật nhạc nền Giáng sinh & mở vòng quay
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT: CIRCLE DRAW BOARD -->
+    <main class="relative z-20 flex flex-col items-center justify-center w-full h-screen pt-12 pb-6 px-4">
+        <!-- Main Title -->
+        <div class="text-center mb-2 sm:mb-4">
+            <h1 class="font-festive text-3xl sm:text-4xl md:text-5xl text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+                Secret Santa - TT DVKH Hà Nội
+            </h1>
+            <p id="statusSubtitle" class="text-xs sm:text-sm text-amber-100/80 font-medium mt-1">
+                Nhấn nút "Chọn quà" ở giữa vòng tròn để tìm người may mắn!
+            </p>
+        </div>
+
+        <!-- Circular Board -->
+        <div id="circleContainer">
+            <div class="circle-ring-bg"></div>
+            <!-- Squares will be rendered here dynamically via JS -->
+            <div id="nodesLayer" class="absolute inset-0"></div>
+
+            <!-- Center Button -->
+            <button id="btnPickGift" class="btn-pick-center relative z-30 w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full flex flex-col items-center justify-center text-white text-center p-2 cursor-pointer">
+                <i class="fa-solid fa-gift text-2xl sm:text-3xl md:text-4xl text-amber-300 mb-1 drop-shadow"></i>
+                <span class="font-bold text-sm sm:text-lg md:text-xl leading-tight tracking-wide uppercase drop-shadow">Chọn quà</span>
+            </button>
+        </div>
+
+        <!-- Mobile Stats -->
+        <div class="sm:hidden mt-4 flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 border border-white/20 text-white text-xs font-semibold backdrop-blur-md">
+            <i class="fa-solid fa-gifts text-amber-400"></i>
+            <span>Còn lại: <strong id="remainingCountMobile" class="text-amber-300">0</strong>/<span id="totalCountMobile">0</span></span>
+        </div>
+    </main>
+
+    <!-- WINNER FOCUS & GIFT BOX OPENING MODAL -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md transition-opacity duration-500 p-4">
+        <div class="relative flex flex-col items-center justify-center w-full max-w-lg text-center">
+            <p class="text-amber-300 uppercase tracking-[0.25em] text-sm font-bold mb-2 animate-pulse">
+                <i class="fa-solid fa-sparkles mr-1"></i> Chúc mừng người may mắn <i class="fa-solid fa-sparkles ml-1"></i>
+            </p>
+
+            <!-- 3D CSS Gift Box -->
+            <div class="gift-box-stage h-80 w-full relative">
+                <div id="giftBox3D" class="gift-box">
+                    <div class="box-glow-beam"></div>
+                    <!-- Flying Winner Name -->
+                    <div class="winner-name-fly flex flex-col items-center">
+                        <div class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-300 border-4 border-white shadow-[0_0_40px_rgba(255,215,0,0.9)]">
+                            <span id="winnerNameDisplay" class="font-elegant text-3xl sm:text-4xl md:text-5xl font-bold text-[#7a0c1f] drop-shadow-sm">
+                                Tên Nhân Sự
+                            </span>
+                        </div>
+                        <span id="winnerBoxBadge" class="mt-2 px-3 py-1 rounded-full bg-emerald-700/90 border border-amber-300 text-xs font-bold text-amber-200">
+                            Ô số #1
+                        </span>
+                    </div>
+
+                    <!-- Box Lid -->
+                    <div class="gift-lid">
+                        <div class="gift-bow">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    <!-- Box Body -->
+                    <div class="gift-body flex items-center justify-center">
+                        <i class="fa-solid fa-star text-amber-200/30 text-5xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button id="btnCloseGiftModal" class="mt-6 px-8 py-3 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-[#6e0d1e] font-bold text-lg shadow-[0_0_25px_rgba(255,215,0,0.6)] transition hover:scale-105 active:scale-95 opacity-0 pointer-events-none">
+                <i class="fa-solid fa-check mr-2"></i> Đóng & Tiếp tục
+            </button>
+        </div>
+    </div>
+
+    <!-- ADMIN PASSWORD MODAL -->
+    <div id="adminPassModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-gradient-to-b from-[#4d0814] to-[#26040a] border-2 border-amber-400/70 p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-amber-300 mb-1">Xác thực Admin</h3>
+            <p class="text-xs text-amber-100/70 mb-4">Vui lòng nhập mật khẩu để quản lý danh sách</p>
+
+            <input type="password" id="adminPassInput" placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-amber-400/40 text-white placeholder-white/40 text-center text-lg tracking-widest focus:outline-none focus:border-amber-400 mb-2">
+            <p id="adminPassError" class="text-xs text-red-400 h-4 mb-3"></p>
+
+            <div class="flex gap-3 justify-center">
+                <button id="btnCancelPass" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition">
+                    Hủy
+                </button>
+                <button id="btnSubmitPass" class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4d0814] font-bold text-sm transition">
+                    Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD MODAL -->
+    <div id="adminPanelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-gradient-to-b from-[#3d0a14] to-[#1a0b12] border-2 border-amber-400/70 shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-black/30 border-b border-amber-400/30 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-user-shield text-2xl text-amber-400"></i>
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-300">Quản trị Secret Santa</h3>
+                        <p class="text-xs text-amber-100/60">TT DVKH Hà Nội - Danh sách nhân sự & Điều khiển</p>
+                    </div>
+                </div>
+                <button id="btnCloseAdminPanel" class="w-8 h-8 rounded-full bg-white/10 hover:bg-red-500/80 flex items-center justify-center text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto custom-scroll grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Left Column: Edit List -->
+                <div class="flex flex-col">
+                    <label class="text-sm font-bold text-amber-200 mb-2 flex items-center justify-between">
+                        <span><i class="fa-solid fa-users mr-1.5"></i> Danh sách nhân sự (mỗi người 1 dòng)</span>
+                        <span id="editorLineCount" class="text-xs px-2 py-0.5 rounded bg-amber-400/20 text-amber-300">0 người</span>
+                    </label>
+                    <textarea id="adminListTextarea" rows="12" placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Hoàng C..." class="w-full flex-1 p-3 rounded-xl bg-black/40 border border-amber-400/40 text-white text-sm leading-relaxed focus:outline-none focus:border-amber-400 custom-scroll"></textarea>
+
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button id="btnSaveList" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Lưu danh sách & Cập nhật
+                        </button>
+                        <button id="btnAdminRestart" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#3d0a14] font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> Restart
+                        </button>
+                    </div>
+                    <p class="mt-2 text-[11px] text-amber-100/50">
+                        * Lưu ý: Dữ liệu được tự động lưu vào trình duyệt (localStorage). Khi lưu danh sách mới, vòng quay sẽ tự động khởi động lại từ đầu.
+                    </p>
+                </div>
+
+                <!-- Right Column: Tracking -->
+                <div class="flex flex-col">
+                    <h4 class="text-sm font-bold text-amber-200 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check"></i> Theo dõi trạng thái bốc thăm
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2 mb-3 text-center">
+                        <div class="p-2 rounded-xl bg-emerald-900/40 border border-emerald-500/40">
+                            <div class="text-lg font-bold text-emerald-300" id="adminUnpickedCount">0</div>
+                            <div class="text-[11px] text-emerald-100/70">Chưa trúng</div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-amber-900/40 border border-amber-500/40">
+                            <div class="text-lg font-bold text-amber-300" id="adminPickedCount">0</div>
+                            <div class="text-[11px] text-amber-100/70">Đã trúng quà</div>
+                        </div>
+                    </div>
+
+                    <div id="adminTrackingList" class="flex-1 max-h-64 md:max-h-[290px] overflow-y-auto custom-scroll space-y-1.5 pr-1">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM / ALERT DIALOG (No native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-[#2d070e] border-2 border-amber-400/70 p-6 shadow-2xl text-center">
+            <div id="confirmIcon" class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-400/20 flex items-center justify-center text-amber-300 text-xl">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 id="confirmTitle" class="text-lg font-bold text-amber-300 mb-2">Xác nhận</h3>
+            <p id="confirmMessage" class="text-sm text-white/80 mb-5">Bạn có chắc chắn muốn thực hiện?</p>
+            <div class="flex gap-3 justify-center">
+                <button id="btnConfirmCancel" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition">
+                    Hủy
+                </button>
+                <button id="btnConfirmOk" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-emerald-800/95 border border-amber-300 text-white text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-amber-300"></i>
+        <span id="toastText">Đã lưu!</span>
+    </div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        /* =========================================
+           1. STATE & DEFAULT DATA
+        ========================================= */
+        const STORAGE_KEY = 'secret_santa_tt_dvkh_hn_v1';
+        const ADMIN_PASS = '02112020';
+
+        const DEFAULT_NAMES = [
+            "Nguyễn Minh Anh",
+            "Trần Đức Anh",
+            "Lê Thu Hà",
+            "Phạm Hoàng Nam",
+            "Hoàng Bảo Ngọc",
+            "Vũ Quốc Khánh",
+            "Đặng Phương Linh",
+            "Bùi Tuấn Dũng",
+            "Đỗ Thùy Dương",
+            "Ngô Quang Huy",
+            "Dương Ngọc Diệp",
+            "Lý Gia Bảo",
+            "Vương Thảo My",
+            "Trịnh Văn Hùng",
+            "Đinh Kim Ngân",
+            "Phan Hải Đăng",
+            "Mai Lan Phương",
+            "Tạ Minh Quân"
+        ];
+
+        const TILE_COLORS = [
+            'linear-gradient(135deg, #e63946, #b51724)', // Xmas Red
+            'linear-gradient(135deg, #2a9d8f, #165b33)', // Xmas Green
+            'linear-gradient(135deg, #f59e0b, #b45309)', // Gold Amber
+            'linear-gradient(135deg, #3b82f6, #1d4ed8)', // Royal Blue
+            'linear-gradient(135deg, #ec4899, #be185d)', // Berry Pink
+            'linear-gradient(135deg, #8b5cf6, #5b21b6)', // Violet
+            'linear-gradient(135deg, #06b6d4, #0e7490)', // Ice Cyan
+            'linear-gradient(135deg, #f97316, #c2410c)'  // Warm Orange
+        ];
+
+        const TILE_ICONS = ['fa-gift', 'fa-star', 'fa-snowflake', 'fa-bell', 'fa-candy-cane', 'fa-holly-berry'];
+
+        let state = {
+            participants: [], // Array of { id, name, picked, pickedOrder }
+            isSpinning: false,
+            pickCounter: 0
+        };
+
+        // Audio Context for subtle ticking & fanfare sound effects
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound(freq = 600) {
+            try {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.06);
+            } catch (e) {}
+        }
+
+        function playWinSound() {
+            try {
+                if (!audioCtx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.12 + 0.4);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + idx * 0.12);
+                    osc.stop(audioCtx.currentTime + idx * 0.12 + 0.42);
+                });
+            } catch (e) {}
+        }
+
+        /* =========================================
+           2. YOUTUBE BACKGROUND MUSIC API
+        ========================================= */
+        let ytPlayer = null;
+        let isMusicPlaying = false;
+
+        // Load YouTube IFrame API asynchronously
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('ytPlayer', {
+                height: '0',
+                width: '0',
+                videoId: 'aAkMkVFwAoo', // Mariah Carey - All I Want For Christmas Is You
+                playerVars: {
+                    autoplay: 0,
+                    loop: 1,
+                    playlist: 'aAkMkVFwAoo',
+                    controls: 0,
+                    showinfo: 0,
+                    modestbranding: 1
+                },
+                events: {
+                    onStateChange: (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            updateMusicUI(true);
+                        } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                            updateMusicUI(false);
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleMusic(forcePlay = null) {
+            if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+                return;
+            }
+            const shouldPlay = forcePlay !== null ? forcePlay : !isMusicPlaying;
+            if (shouldPlay) {
+                ytPlayer.setVolume(60);
+                ytPlayer.playVideo();
+                updateMusicUI(true);
+            } else {
+                ytPlayer.pauseVideo();
+                updateMusicUI(false);
+            }
+        }
+
+        function updateMusicUI(playing) {
+            isMusicPlaying = playing;
+            const icon = document.getElementById('musicIcon');
+            const text = document.getElementById('musicText');
+            if (playing) {
+                icon.className = 'fa-solid fa-volume-high text-amber-300 animate-pulse';
+                text.textContent = 'Tắt nhạc';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-white/60';
+                text.textContent = 'Bật nhạc';
+            }
+        }
+
+        /* =========================================
+           3. PERSISTENCE (localStorage)
+        ========================================= */
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.participants) && parsed.participants.length > 0) {
+                        state.participants = parsed.participants;
+                        state.pickCounter = parsed.pickCounter || 0;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error loading state:', e);
+            }
+            // Fallback to default list
+            setParticipantsFromNames(DEFAULT_NAMES);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    participants: state.participants,
+                    pickCounter: state.pickCounter
+                }));
+            } catch (e) {
+                console.warn('Error saving state:', e);
+            }
+        }
+
+        function setParticipantsFromNames(names) {
+            const cleanNames = names.map(n => n.trim()).filter(n => n.length > 0);
+            state.participants = cleanNames.map((name, index) => ({
+                id: index + 1,
+                name: name,
+                picked: false,
+                pickedOrder: null
+            }));
+            state.pickCounter = 0;
+            saveState();
+        }
+
+        /* =========================================
+           4. RENDER CIRCLE BOARD
+        ========================================= */
+        function renderCircleBoard() {
+            const layer = document.getElementById('nodesLayer');
+            const container = document.getElementById('circleContainer');
+            layer.innerHTML = '';
+
+            const total = state.participants.length;
+            if (total === 0) return;
+
+            const size = Math.min(container.clientWidth, container.clientHeight);
+            const centerX = size / 2;
+            const centerY = size / 2;
+            // Radius dynamically adjusted so tiles fit nicely around the edge
+            const radius = size * 0.42;
+
+            // Calculate tile size based on count so they don't overlap
+            const circumference = 2 * Math.PI * radius;
+            const maxTileSize = (circumference / total) * 0.78;
+            const tileSize = Math.max(28, Math.min(62, maxTileSize));
+
+            state.participants.forEach((p, idx) => {
+                // Start from top (-90 deg)
+                const angle = (idx / total) * 2 * Math.PI - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                const tile = document.createElement('div');
+                tile.className = 'gift-node';
+                tile.id = `node-${idx}`;
+                tile.style.width = `${tileSize}px`;
+                tile.style.height = `${tileSize}px`;
+                tile.style.left = `${x}px`;
+                tile.style.top = `${y}px`;
+                tile.style.transform = `translate(-50%, -50%)`;
+
+                const bg = TILE_COLORS[idx % TILE_COLORS.length];
+                const iconClass = TILE_ICONS[idx % TILE_ICONS.length];
+                tile.style.background = bg;
+
+                if (p.picked) {
+                    tile.classList.add('picked');
+                    tile.innerHTML = `
+                        <i class="fa-solid fa-check text-white text-xs sm:text-base"></i>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-white/90 leading-none mt-0.5">#${p.id}</span>
+                    `;
+                } else {
+                    tile.innerHTML = `
+                        <i class="fa-solid ${iconClass} text-white/95 drop-shadow text-xs sm:text-base"></i>
+                        <span class="text-[9px] sm:text-[10px] font-bold text-white/90 leading-none mt-0.5">#${p.id}</span>
+                    `;
+                }
+
+                layer.appendChild(tile);
+            });
+
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            const total = state.participants.length;
+            const remaining = state.participants.filter(p => !p.picked).length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('totalCountMobile').textContent = total;
+            document.getElementById('remainingCountMobile').textContent = remaining;
+
+            const btnPick = document.getElementById('btnPickGift');
+            const subtitle = document.getElementById('statusSubtitle');
+
+            if (remaining === 0 && total > 0) {
+                btnPick.disabled = true;
+                subtitle.textContent = '🎉 Tất cả nhân sự đều đã nhận quà! Nhấn Restart để chơi lại.';
+            } else {
+                btnPick.disabled = false;
+                subtitle.textContent = 'Nhấn nút "Chọn quà" ở giữa vòng tròn để tìm người may mắn!';
+            }
+        }
+
+        /* =========================================
+           5. RANDOM DRAW ANIMATION LOGIC
+        ========================================= */
+        function startRandomDraw() {
+            if (state.isSpinning) return;
+
+            const unpickedIndices = state.participants
+                .map((p, idx) => (!p.picked ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            if (unpickedIndices.length === 0) {
+                showToast('Tất cả nhân sự đã được bốc thăm hết!');
+                return;
+            }
+
+            initAudio();
+            state.isSpinning = true;
+            document.getElementById('btnPickGift').disabled = true;
+
+            // Choose winning index right away randomly
+            const winnerIdx = unpickedIndices[Math.floor(Math.random() * unpickedIndices.length)];
+
+            // Clear any previous highlights
+            document.querySelectorAll('.gift-node').forEach(el => {
+                el.classList.remove('active-glow', 'winner-selected');
+            });
+
+            // Animation parameters: jump randomly among unpicked tiles, fast then slow down
+            const totalSteps = unpickedIndices.length === 1 ? 1 : 28 + Math.floor(Math.random() * 12);
+            let currentStep = 0;
+            let lastHighlightedIdx = -1;
+
+            function step() {
+                // Remove old glow
+                if (lastHighlightedIdx !== -1) {
+                    const prevNode = document.getElementById(`node-${lastHighlightedIdx}`);
+                    if (prevNode) prevNode.classList.remove('active-glow');
+                }
+
+                currentStep++;
+
+                let chosenIdx;
+                if (currentStep >= totalSteps) {
+                    chosenIdx = winnerIdx;
+                } else {
+                    // Pick random unpicked tile, avoid repeating the exact same tile twice in a row if > 1 left
+                    let pool = unpickedIndices.length > 1
+                        ? unpickedIndices.filter(i => i !== lastHighlightedIdx)
+                        : unpickedIndices;
+                    chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+                }
+
+                const node = document.getElementById(`node-${chosenIdx}`);
+                if (node) {
+                    node.classList.add('active-glow');
+                }
+                lastHighlightedIdx = chosenIdx;
+
+                // Play tick sound with rising pitch near end
+                playTickSound(450 + (currentStep / totalSteps) * 400);
+
+                if (currentStep < totalSteps) {
+                    // Easing delay: starts fast (55ms), slows down near the end (320ms)
+                    const progress = currentStep / totalSteps;
+                    const delay = 55 + Math.pow(progress, 2.8) * 280;
+                    setTimeout(step, delay);
+                } else {
+                    // Winner reached!
+                    finishDraw(winnerIdx);
+                }
+            }
+
+            step();
+        }
+
+        function finishDraw(winnerIdx) {
+            const node = document.getElementById(`node-${winnerIdx}`);
+            if (node) {
+                node.classList.remove('active-glow');
+                node.classList.add('winner-selected');
+            }
+
+            // Mark participant as picked
+            state.pickCounter++;
+            state.participants[winnerIdx].picked = true;
+            state.participants[winnerIdx].pickedOrder = state.pickCounter;
+            saveState();
+
+            const winner = state.participants[winnerIdx];
+
+            // Focus transition to gift box modal
+            setTimeout(() => {
+                openGiftBoxModal(winner);
+            }, 900);
+        }
+
+        function openGiftBoxModal(winner) {
+            const modal = document.getElementById('giftModal');
+            const box = document.getElementById('giftBox3D');
+            const nameDisplay = document.getElementById('winnerNameDisplay');
+            const badge = document.getElementById('winnerBoxBadge');
+            const btnClose = document.getElementById('btnCloseGiftModal');
+
+            nameDisplay.textContent = winner.name;
+            badge.textContent = `Ô số #${winner.id} • Lượt #${winner.pickedOrder}`;
+
+            box.classList.remove('open');
+            box.classList.add('shake');
+            btnClose.classList.add('opacity-0', 'pointer-events-none');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Shake briefly then burst open!
+            setTimeout(() => {
+                box.classList.remove('shake');
+                box.classList.add('open');
+                playWinSound();
+                fireConfetti();
+
+                setTimeout(() => {
+                    btnClose.classList.remove('opacity-0', 'pointer-events-none');
+                }, 600);
+            }, 850);
+        }
+
+        function closeGiftBoxModal() {
+            const modal = document.getElementById('giftModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.isSpinning = false;
+            renderCircleBoard();
+        }
+
+        function fireConfetti() {
+            if (typeof confetti !== 'function') return;
+            const duration = 2200;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 60,
+                    origin: { x: 0, y: 0.7 },
+                    colors: ['#ffd700', '#ff0000', '#00ff88', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 60,
+                    origin: { x: 1, y: 0.7 },
+                    colors: ['#ffd700', '#ff0000', '#00ff88', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        /* =========================================
+           6. ADMIN & RESTART LOGIC
+        ========================================= */
+        function openAdminPassModal() {
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('adminPassError').textContent = '';
+            const modal = document.getElementById('adminPassModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
+        }
+
+        function closeAdminPassModal() {
+            const modal = document.getElementById('adminPassModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function checkAdminPassword() {
+            const input = document.getElementById('adminPassInput').value.trim();
+            if (input === ADMIN_PASS) {
+                closeAdminPassModal();
+                openAdminPanel();
+            } else {
+                document.getElementById('adminPassError').textContent = 'Mật khẩu không chính xác!';
+            }
+        }
+
+        function openAdminPanel() {
+            const textarea = document.getElementById('adminListTextarea');
+            textarea.value = state.participants.map(p => p.name).join('\n');
+            updateEditorLineCount();
+            renderAdminTracking();
+
+            const modal = document.getElementById('adminPanelModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminPanel() {
+            const modal = document.getElementById('adminPanelModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateEditorLineCount() {
+            const text = document.getElementById('adminListTextarea').value;
+            const count = text.split('\n').map(l => l.trim()).filter(l => l.length > 0).length;
+            document.getElementById('editorLineCount').textContent = `${count} người`;
+        }
+
+        function renderAdminTracking() {
+            const container = document.getElementById('adminTrackingList');
+            container.innerHTML = '';
+
+            const unpicked = state.participants.filter(p => !p.picked).length;
+            const picked = state.participants.filter(p => p.picked).length;
+
+            document.getElementById('adminUnpickedCount').textContent = unpicked;
+            document.getElementById('adminPickedCount').textContent = picked;
+
+            state.participants.forEach(p => {
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between px-3 py-2 rounded-lg text-xs border ${
+                    p.picked
+                        ? 'bg-amber-900/25 border-amber-500/40 text-amber-200'
+                        : 'bg-white/5 border-white/10 text-white/85'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 truncate">
+                        <span class="px-1.5 py-0.5 rounded bg-black/30 font-mono text-[10px] text-amber-300">#${p.id}</span>
+                        <span class="font-semibold truncate">${p.name}</span>
+                    </div>
+                    <span class="shrink-0 ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        p.picked ? 'bg-amber-400/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
+                    }">
+                        ${p.picked ? `Đã trúng (#${p.pickedOrder})` : 'Chưa bốc'}
+                    </span>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function restartGame() {
+            state.participants.forEach(p => {
+                p.picked = false;
+                p.pickedOrder = null;
+            });
+            state.pickCounter = 0;
+            state.isSpinning = false;
+            saveState();
+            renderCircleBoard();
+            if (!document.getElementById('adminPanelModal').classList.contains('hidden')) {
+                renderAdminTracking();
+            }
+            showToast('Đã reset vòng quay về từ đầu!');
+        }
+
+        /* =========================================
+           7. CUSTOM CONFIRM & TOAST HELPERS
+        ========================================= */
+        let confirmCallback = null;
+
+        function showConfirm(title, message, onOk) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onOk;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        /* =========================================
+           8. SNOWFALL & CHRISTMAS LIGHTS
+        ========================================= */
+        function generateLightRope() {
+            const rope = document.getElementById('lightRope');
+            const count = Math.ceil(window.innerWidth / 46) + 2;
+            rope.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const li = document.createElement('li');
+                rope.appendChild(li);
+            }
+        }
+
+        function initSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let flakes = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                generateLightRope();
+                renderCircleBoard();
+            });
+            resize();
+
+            const flakeCount = Math.min(110, Math.floor(window.innerWidth / 12));
+            for (let i = 0; i < flakeCount; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 3.2 + 1,
+                    d: Math.random() * flakeCount,
+                    speed: Math.random() * 1.1 + 0.4,
+                    opacity: Math.random() * 0.6 + 0.3
+                });
+            }
+
+            let angle = 0;
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                angle += 0.008;
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                    ctx.fill();
+
+                    f.y += f.speed;
+                    f.x += Math.sin(angle + f.d) * 0.6;
+
+                    if (f.y > height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 5) f.x = -5;
+                    if (f.x < -5) f.x = width + 5;
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        /* =========================================
+           9. EVENT LISTENERS & INIT
+        ========================================= */
+        window.onload = function () {
+            loadState();
+            generateLightRope();
+            initSnow();
+            renderCircleBoard();
+
+            // Start App from Splash Screen
+            document.getElementById('btnStartApp').addEventListener('click', () => {
+                initAudio();
+                toggleMusic(true);
+                const splash = document.getElementById('splashScreen');
+                splash.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    renderCircleBoard();
+                }, 700);
+            });
+
+            // Music toggle
+            document.getElementById('btnToggleMusic').addEventListener('click', () => toggleMusic());
+
+            // Pick Gift
+            document.getElementById('btnPickGift').addEventListener('click', startRandomDraw);
+
+            // Close Gift Modal
+            document.getElementById('btnCloseGiftModal').addEventListener('click', closeGiftBoxModal);
+
+            // Admin Auth
+            document.getElementById('btnAdmin').addEventListener('click', openAdminPassModal);
+            document.getElementById('btnCancelPass').addEventListener('click', closeAdminPassModal);
+            document.getElementById('btnSubmitPass').addEventListener('click', checkAdminPassword);
+            document.getElementById('adminPassInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') checkAdminPassword();
+            });
+
+            // Admin Panel
+            document.getElementById('btnCloseAdminPanel').addEventListener('click', closeAdminPanel);
+            document.getElementById('adminListTextarea').addEventListener('input', updateEditorLineCount);
+
+            document.getElementById('btnSaveList').addEventListener('click', () => {
+                const raw = document.getElementById('adminListTextarea').value;
+                const names = raw.split('\n').map(n => n.trim()).filter(n => n.length > 0);
+                if (names.length === 0) {
+                    showToast('Danh sách không được để trống!');
+                    return;
+                }
+                setParticipantsFromNames(names);
+                renderCircleBoard();
+                renderAdminTracking();
+                showToast(`Đã lưu ${names.length} nhân sự & cập nhật vòng quay!`);
+            });
+
+            document.getElementById('btnAdminRestart').addEventListener('click', () => {
+                showConfirm(
+                    'Khởi động lại vòng quay?',
+                    'Toàn bộ nhân sự sẽ được khôi phục về trạng thái chưa bốc thăm (danh sách hiện tại vẫn được giữ nguyên).',
+                    restartGame
+                );
+            });
+
+            // Quick Restart on Main Screen
+            document.getElementById('btnQuickRestart').addEventListener('click', () => {
+                showConfirm(
+                    'Chơi lại từ đầu?',
+                    'Bạn có chắc chắn muốn reset toàn bộ lượt bốc thăm để chơi lại từ đầu không?',
+                    restartGame
+                );
+            });
+
+            // Confirm Modal Buttons
+            document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+            document.getElementById('btnConfirmOk').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirm();
+            });
+        };
+    </script>
+</body>
+</html>
